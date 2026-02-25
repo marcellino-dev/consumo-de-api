@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AgendaFlow</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-title">AgendaFlow</div>
+    <div class="logo-sub">Sistema de Agendamentos</div>
+  </div>
+  <nav>
+    <div class="nav-item active" onclick="showTab('dashboard')">
+      <span class="nav-icon">📊</span> Dashboard
+    </div>
+    <div class="nav-item" onclick="showTab('novo')">
+      <span class="nav-icon">➕</span> Novo Agendamento
+    </div>
+    <div class="nav-item" onclick="showTab('lista')">
+      <span class="nav-icon">📋</span> Ver Agendamentos
+    </div>
+  </nav>
+</aside>
+
+<!-- ── MAIN ── -->
+<main class="main">
+
+  <!-- TOAST -->
+  <div id="toast"></div>
+
+  <!-- ── TAB: DASHBOARD ── -->
+  <div id="tab-dashboard" class="tabs active">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Olá, bem-vindo! <span>✦</span></div>
+        <div class="page-subtitle">Veja um resumo dos agendamentos de hoje</div>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value" id="stat-total">—</div>
+        <div class="stat-label">Agendamentos hoje</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-servicos">—</div>
+        <div class="stat-label">Serviços diferentes</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-profissionais">—</div>
+        <div class="stat-label">Profissionais ativos</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Agenda de Hoje</div>
+      <div id="dashboard-table-wrap">
+        <div class="empty"><div class="empty-icon">📅</div><div class="empty-text">Carregando agendamentos...</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB: NOVO ── -->
+  <div id="tab-novo" class="tabs">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Novo <span>Agendamento</span></div>
+        <div class="page-subtitle">Preencha os dados para criar um agendamento</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Dados do Agendamento</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Serviço</label>
+          <input type="text" id="n-servico" placeholder="Ex: Corte de cabelo"/>
+        </div>
+        <div class="form-group">
+          <label>Profissional</label>
+          <input type="text" id="n-profissional" placeholder="Ex: João Silva"/>
+        </div>
+        <div class="form-group">
+          <label>Data e Hora</label>
+          <input type="datetime-local" id="n-dataHora"/>
+        </div>
+        <div class="form-group">
+          <label>Cliente</label>
+          <input type="text" id="n-cliente" placeholder="Nome do cliente"/>
+        </div>
+        <div class="form-group full">
+          <label>Telefone do Cliente</label>
+          <input type="text" id="n-telefone" placeholder="Ex: 47999999999"/>
+        </div>
+      </div>
+      <div style="margin-top:28px; display:flex; gap:12px;">
+        <button class="btn btn-primary" onclick="salvarAgendamento()">✦ Salvar Agendamento</button>
+        <button class="btn btn-outline" onclick="limparForm()">Limpar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB: LISTA ── -->
+  <div id="tab-lista" class="tabs">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Ver <span>Agendamentos</span></div>
+        <div class="page-subtitle">Consulte, edite ou exclua agendamentos por data</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="search-row">
+        <div class="form-group">
+          <label>Filtrar por Data</label>
+          <input type="date" id="l-data"/>
+        </div>
+        <button class="btn btn-primary" onclick="buscarAgendamentos()">🔍 Buscar</button>
+      </div>
+
+      <div id="lista-resultado">
+        <div class="empty">
+          <div class="empty-icon">🗓️</div>
+          <div class="empty-text">Selecione uma data para ver os agendamentos</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ── MODAL DE EDIÇÃO ── -->
+<div class="modal-overlay" id="modal-edit">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Editar Agendamento</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Serviço</label>
+        <input type="text" id="e-servico"/>
+      </div>
+      <div class="form-group">
+        <label>Profissional</label>
+        <input type="text" id="e-profissional"/>
+      </div>
+      <div class="form-group">
+        <label>Data e Hora</label>
+        <input type="datetime-local" id="e-dataHora"/>
+      </div>
+      <div class="form-group">
+        <label>Cliente</label>
+        <input type="text" id="e-cliente"/>
+      </div>
+      <div class="form-group full">
+        <label>Telefone do Cliente</label>
+        <input type="text" id="e-telefone"/>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="confirmarEdicao()">✦ Salvar Alterações</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL DE EXCLUSÃO ── -->
+<div class="modal-overlay" id="modal-del">
+  <div class="modal" style="width:400px;">
+    <div class="modal-header">
+      <div class="modal-title" style="color:var(--danger)">Excluir Agendamento</div>
+      <button class="modal-close" onclick="closeDelModal()">✕</button>
+    </div>
+    <p style="color:var(--muted); font-size:14px; line-height:1.7;">
+      Tem certeza que deseja excluir o agendamento de
+      <strong id="del-nome" style="color:var(--text)"></strong>?
+      <br/>Esta ação não pode ser desfeita.
+    </p>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeDelModal()">Cancelar</button>
+      <button class="btn btn-danger" onclick="confirmarExclusao()">🗑️ Excluir</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── SCRIPTS (carregados no final, nessa ordem) ── -->
+<script src="js/api.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+
+</body>
+</html>
